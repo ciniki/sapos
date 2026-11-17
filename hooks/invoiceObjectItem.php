@@ -211,6 +211,7 @@ function ciniki_sapos_hooks_invoiceObjectItem($ciniki, $tnid, $invoice_id, $obje
     // Get the item details
     //
     $strsql = "SELECT ciniki_sapos_invoice_items.id, "  
+        . "ciniki_sapos_invoice_items.uuid, "
         . "ciniki_sapos_invoice_items.line_number, "
         . "ciniki_sapos_invoice_items.flags, "
         . "ciniki_sapos_invoice_items.status, "
@@ -242,7 +243,7 @@ function ciniki_sapos_hooks_invoiceObjectItem($ciniki, $tnid, $invoice_id, $obje
         . "";
     $rc = ciniki_core_dbHashQueryIDTree($ciniki, $strsql, 'ciniki.sapos', array(
         array('container'=>'items', 'fname'=>'id', 
-            'fields'=>array('id', 'line_number', 'flags', 'status',
+            'fields'=>array('id', 'uuid', 'line_number', 'flags', 'status',
                 'object', 'object_id',
                 'code', 'description', 'quantity', 'shipped_quantity', 'required_quantity', 
                 'unit_amount', 'unit_discount_amount', 'unit_discount_percentage', 
