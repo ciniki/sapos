@@ -567,7 +567,7 @@ function ciniki_sapos_main() {
         if( s == 'transactions' ) {
             switch(j) {
                 case 0: return d.transaction_type_text;
-                case 1: return d.source_text;
+                case 1: return d.source_text + (d.ref_number != '' ? M.subdue(' [', d.ref_number, ']') : '');
                 case 2: return d.transaction_date;
                 case 3: return d.invoice_number;
                 case 4: return d.customer_display_name;
@@ -672,10 +672,13 @@ function ciniki_sapos_main() {
                 'visible':function() { return M.modFlagSet('ciniki.sapos', 0x080000); },
                 },
             'transaction_date':{'label':'Date', 'type':'text', 'size':'medium'},
-            'source':{'label':'Source', 'type':'select', 'options':this.transactionSources},
+            'source':{'label':'Source', 'type':'select', 'options':this.transactionSources,
+                'onchange':'M.ciniki_sapos_main.transaction.updateForm',
+                },
             'customer_amount':{'label':'Customer Amount', 'type':'text', 'size':'small'},
             'transaction_fees':{'label':'Stripe Fees', 'type':'text', 'size':'small', 'visible':'yes'},
             'tenant_amount':{'label':'Tenant Amount', 'type':'text', 'size':'small', 'visible':'yes'},
+            'ref_number':{'label':'Reference #', 'type':'text', 'visible':'no'},
             }},
         '_notes':{'label':'Notes', 'fields':{
             'notes':{'label':'', 'hidelabel':'yes', 'type':'textarea', 'size':'small'},
@@ -692,6 +695,15 @@ function ciniki_sapos_main() {
     this.transaction.fieldHistoryArgs = function(s, i) {
         return {'method':'ciniki.sapos.history', 'args':{'tnid':M.curTenantID,
             'object':'ciniki.sapos.transaction', 'object_id':this.transaction_id, 'field':i}};
+    }
+    this.transaction.updateForm = function() {
+        let s = this.formValue('source');
+        if( s == 110 ) {
+            this.sections.details.fields.ref_number.visible = 'yes';
+        } else {
+            this.sections.details.fields.ref_number.visible = 'no';
+        }
+        this.showHideFormField('details', 'ref_number');
     }
     // FIXME: this is duplicated in ui/invoices.js
     this.transaction.open = function(cb, tid, inid, date, amount) {
@@ -719,6 +731,7 @@ function ciniki_sapos_main() {
                 p.sections._buttons.buttons.delete.visible='yes';
                 p.refresh();
                 p.show(cb);
+                p.updateForm();
             });
         } else {
             var p = M.ciniki_sapos_main.transaction;

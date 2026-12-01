@@ -29,6 +29,7 @@ function ciniki_sapos_transactionAdd(&$ciniki) {
             'name'=>'Fees'),
         'tenant_amount'=>array('required'=>'no', 'blank'=>'yes', 'default'=>'0', 'type'=>'currency', 
             'name'=>'Tenant Amount'),
+        'ref_number'=>array('required'=>'no', 'blank'=>'yes', 'name'=>'Reference Number'),
         'notes'=>array('required'=>'no', 'blank'=>'yes', 'default'=>'', 'name'=>'Notes'),
         )); 
     if( $rc['stat'] != 'ok' ) { 

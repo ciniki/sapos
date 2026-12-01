@@ -1136,10 +1136,13 @@ function ciniki_sapos_invoice() {
                 'visible':function() { return M.modFlagSet('ciniki.sapos', 0x080000); },
                 },
             'transaction_date':{'label':'Date', 'type':'text', 'size':'medium'},
-            'source':{'label':'Source', 'type':'select', 'options':this.transactionSources},
+            'source':{'label':'Source', 'type':'select', 'options':this.transactionSources,
+                'onchange':'M.ciniki_sapos_invoice.transaction.updateForm',
+                },
             'customer_amount':{'label':'Customer Amount', 'type':'text', 'size':'small'},
             'transaction_fees':{'label':'Stripe Fees', 'type':'text', 'size':'small'},
             'tenant_amount':{'label':'Business Amount', 'type':'text', 'size':'small'},
+            'ref_number':{'label':'Reference #', 'type':'text', 'visible':'no'},
             }},
         '_notes':{'label':'Notes', 'fields':{
             'notes':{'label':'', 'hidelabel':'yes', 'type':'textarea', 'size':'small'},
@@ -1160,6 +1163,15 @@ function ciniki_sapos_invoice() {
         return {'method':'ciniki.sapos.history', 'args':{'tnid':M.curTenantID,
             'object':'ciniki.sapos.transaction', 'object_id':this.transaction_id, 'field':i}};
     };
+    this.transaction.updateForm = function() {
+        let s = this.formValue('source');
+        if( s == 110 ) {
+            this.sections.details.fields.ref_number.visible = 'yes';
+        } else {
+            this.sections.details.fields.ref_number.visible = 'no';
+        }
+        this.showHideFormField('details', 'ref_number');
+    }
     this.transaction.open = function(cb, tid, inid, date, amount) {
         if( tid != null ) { this.transaction_id = tid; }
         if( inid != null ) { this.invoice_id = inid; }
@@ -1188,6 +1200,7 @@ function ciniki_sapos_invoice() {
                 }
                 p.refresh();
                 p.show(cb);
+                p.updateForm();
             });
     }
     this.transaction.save = function() {

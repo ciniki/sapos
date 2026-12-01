@@ -26,6 +26,7 @@ function ciniki_sapos_transactionUpdate(&$ciniki) {
         'customer_amount'=>array('required'=>'no', 'blank'=>'no', 'type'=>'currency', 'name'=>'Customer Amount'),
         'transaction_fees'=>array('required'=>'no', 'blank'=>'no', 'type'=>'currency', 'name'=>'Fees'),
         'tenant_amount'=>array('required'=>'no', 'blank'=>'yes', 'type'=>'currency', 'name'=>'Tenant Amount'),
+        'ref_number'=>array('required'=>'no', 'blank'=>'yes', 'name'=>'Reference Number'),
         'notes'=>array('required'=>'no', 'blank'=>'yes', 'name'=>'Notes'),
         )); 
     if( $rc['stat'] != 'ok' ) { 

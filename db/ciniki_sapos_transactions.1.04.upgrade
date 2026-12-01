@@ -1,0 +1,2 @@
+ALTER TABLE ciniki_sapos_transactions ADD COLUMN ref_number varchar(250) not null after gateway_response;
+ALTER TABLE ciniki_sapos_transactions COMMENT='v1.04';

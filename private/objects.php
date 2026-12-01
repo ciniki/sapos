@@ -178,6 +178,7 @@ function ciniki_sapos_objects($ciniki) {
             'gateway_token'=>array(),
             'gateway_status'=>array(),
             'gateway_response'=>array(),
+            'ref_number'=>array('name'=>'Reference Number', 'default'=>''),
             ),
         'history_table'=>'ciniki_sapos_history',
         );

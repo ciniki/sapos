@@ -103,6 +103,7 @@ function ciniki_sapos_transactionList(&$ciniki) {
         . "transactions.customer_amount, "
         . "transactions.transaction_fees, "
         . "transactions.tenant_amount, "
+        . "transactions.ref_number, "
         . "transactions.notes, "
         . "invoices.id AS invoice_id, "
         . "invoices.invoice_number, "
@@ -173,7 +174,7 @@ function ciniki_sapos_transactionList(&$ciniki) {
             'fields'=>array('id', 'invoice_id', 'transaction_status', 'status_text', 
                 'transaction_type', 'transaction_type_text', 'transaction_date', 'source', 'source_text',
                 'customer_display_name', 
-                'customer_amount', 'transaction_fees', 'tenant_amount', 'invoice_number', 'invoice_date', 'invoice_status', 'notes'),
+                'customer_amount', 'transaction_fees', 'tenant_amount', 'invoice_number', 'invoice_date', 'invoice_status', 'ref_number', 'notes'),
             'maps'=>array(
                 'status_text'=>$maps['transaction']['status'],
                 'source_text'=>$maps['transaction']['source'],
@@ -262,6 +263,7 @@ function ciniki_sapos_transactionList(&$ciniki) {
         if( ciniki_core_checkModuleFlags($ciniki, 'ciniki.sapos', 0x080000) ) {
             $sheet->setCellValueByColumnAndRow($i++, 1, 'Status', false);
         }
+        $sheet->setCellValueByColumnAndRow($i++, 1, 'Reference #', false);
         $sheet->setCellValueByColumnAndRow($i++, 1, 'Notes', false);
 
         //
@@ -288,6 +290,7 @@ function ciniki_sapos_transactionList(&$ciniki) {
             if( ciniki_core_checkModuleFlags($ciniki, 'ciniki.sapos', 0x080000) ) {
                 $sheet->setCellValueByColumnAndRow($i++, $row, $transaction['status_text'], false);
             }
+            $sheet->setCellValueByColumnAndRow($i++, $row, $transaction['ref_number'], false);
             $sheet->setCellValueByColumnAndRow($i++, $row, $transaction['notes'], false);
             $row++;
         }
@@ -304,6 +307,7 @@ function ciniki_sapos_transactionList(&$ciniki) {
             $sheet->getStyle('G' . $row)->getFont()->setBold(true);
             $sheet->getStyle('H' . $row)->getFont()->setBold(true);
             $sheet->getStyle('I' . $row)->getFont()->setBold(true);
+            $sheet->getStyle('J' . $row)->getFont()->setBold(true);
         }
         $sheet->getColumnDimension('A')->setAutoSize(true);
         $sheet->getColumnDimension('B')->setAutoSize(true);
@@ -314,11 +318,12 @@ function ciniki_sapos_transactionList(&$ciniki) {
         $sheet->getColumnDimension('G')->setAutoSize(true);
         $sheet->getColumnDimension('H')->setAutoSize(true);
         $sheet->getColumnDimension('I')->setAutoSize(true);
+        $sheet->getColumnDimension('J')->setAutoSize(true);
         if( ciniki_core_checkModuleFlags($ciniki, 'ciniki.sapos', 0x080000) ) {
-            $sheet->getColumnDimension('J')->setAutoSize(true);
-            $sheet->getStyle('A1:J1')->getFont()->setBold(true);
+            $sheet->getColumnDimension('K')->setAutoSize(true);
+            $sheet->getStyle('A1:K1')->getFont()->setBold(true);
         } else {
-            $sheet->getStyle('A1:I1')->getFont()->setBold(true);
+            $sheet->getStyle('A1:J1')->getFont()->setBold(true);
         }
 
         //

@@ -82,6 +82,8 @@
 #
 # gateway_response:     The json_decoded and php serialized response from paypal or other payment service.
 #
+# ref_number:           The reference number for the e-transfer. **currently only used for etransfer, may be used for others in the future**
+#
 # date_added:           The UTC date and time the invoice was added.
 # last_updated:         The UTC date and time the invoice was last updated.
 #
@@ -103,10 +105,11 @@ create table ciniki_sapos_transactions (
     gateway_token varchar(250) not null,
     gateway_status varchar(50) not null,
     gateway_response varchar(5000) not null,
+    ref_number varchar(250) not null,
     date_added datetime not null,
     last_updated datetime not null,
     primary key (id),
     index (invoice_id),
     index status (tnid, status, transaction_date, invoice_id),
     index sync (uuid, tnid, last_updated)
-) ENGINE='InnoDB', COMMENT='v1.03';
+) ENGINE='InnoDB', COMMENT='v1.04';
