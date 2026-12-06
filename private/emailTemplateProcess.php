@@ -58,24 +58,14 @@ function ciniki_sapos_emailTemplateProcess(&$ciniki, $tnid, $args) {
     $message = $template['message'];
 
     //
-    // Make any substitutions of invoice information
-    //
-    $subject = str_replace("{_invoicenumber_}", $invoice['invoice_number'], $subject);
-    $message = str_replace("{_invoicenumber_}", $invoice['invoice_number'], $message);
-    $subject = str_replace("{_invoicedate_}", $invoice['invoice_date'], $subject);
-    $message = str_replace("{_invoicedate_}", $invoice['invoice_date'], $message);
-    $subject = str_replace("{_invoicetotal_}", '$' . number_format($invoice['total_amount'], 2), $subject);
-    $message = str_replace("{_invoicetotal_}", '$' . number_format($invoice['total_amount'], 2), $message);
-    $subject = str_replace("{_invoicebalance_}", '$' . number_format($invoice['balance_amount'], 2), $subject);
-    $message = str_replace("{_invoicebalance_}", '$' . number_format($invoice['balance_amount'], 2), $message);
-    $subject = str_replace("{_firstname_}", $invoice['customer']['first'], $subject);
-    $message = str_replace("{_firstname_}", $invoice['customer']['first'], $message);
-
-    //
     // Get the list of objects from
     //
     $objects = [];
+    $donation_amount = 0;
     foreach($invoice['items'] as $item) {
+        if( ($item['flags']&0x8000) == 0x8000 ) {
+            $donation_amount += $item['total_amount'];
+        }
         if( $item['object'] != '' && preg_match("/^(([a-z]+)\.([a-z]+))\./", $item['object'], $m) ) {
             if( !isset($objects[$m[1]]) ) {
                 $objects[$m[1]] = [
@@ -85,6 +75,28 @@ function ciniki_sapos_emailTemplateProcess(&$ciniki, $tnid, $args) {
             }
         }
     }
+
+    //
+    // Make any substitutions of invoice information, before sending to modules to fill in
+    //
+    $subject = str_replace("{_invoicenumber_}", $invoice['invoice_number'], $subject);
+    $message = str_replace("{_invoicenumber_}", $invoice['invoice_number'], $message);
+    $subject = str_replace("{_invoicedate_}", $invoice['invoice_date'], $subject);
+    $message = str_replace("{_invoicedate_}", $invoice['invoice_date'], $message);
+    $subject = str_replace("{_invoicetotal_}", '$' . number_format($invoice['total_amount'], 2), $subject);
+    $message = str_replace("{_invoicetotal_}", '$' . number_format($invoice['total_amount'], 2), $message);
+    $subject = str_replace("{_invoicebalance_}", '$' . number_format($invoice['balance_amount'], 2), $subject);
+    $message = str_replace("{_invoicebalance_}", '$' . number_format($invoice['balance_amount'], 2), $message);
+    if( fmod($donation_amount, 1) == 0 ) {
+        $subject = str_replace("{_donationtotal_}", '$' . number_format($donation_amount, 0), $subject);
+        $message = str_replace("{_donationtotal_}", '$' . number_format($donation_amount, 0), $message);
+    } else {
+        $subject = str_replace("{_donationtotal_}", '$' . number_format($donation_amount, 2), $subject);
+        $message = str_replace("{_donationtotal_}", '$' . number_format($donation_amount, 2), $message);
+    }
+    $subject = str_replace("{_firstname_}", $invoice['customer']['first'], $subject);
+    $message = str_replace("{_firstname_}", $invoice['customer']['first'], $message);
+
     foreach($objects as $object) {
         $rc = ciniki_core_loadMethod($ciniki, $object['pkg'], $object['mod'], 'hooks', 'invoiceEmailTemplateProcess');
         if( $rc['stat'] == 'ok' ) {
