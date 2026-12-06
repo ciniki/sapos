@@ -1231,7 +1231,16 @@ function ciniki_sapos_invoice() {
                         && M.curTenant.sapos.settings['transaction-etransfer-email'] == 'yes' 
                         && src == 110
                         ) {
-                        M.ciniki_sapos_invoice.email.open('M.ciniki_sapos_invoice.showInvoice();',M.ciniki_sapos_invoice.invoice.data);
+                        // Reload the invoice
+                        M.api.getJSONCb('ciniki.sapos.invoiceGet', {'tnid':M.curTenantID,
+                            'invoice_id':M.ciniki_sapos_invoice.transaction.invoice_id}, function(rsp) {
+                                if( rsp.stat != 'ok' ) {
+                                    M.api.err(rsp);
+                                    return false;
+                                }
+                                M.ciniki_sapos_invoice.invoice.data = rsp.invoice;
+                                M.ciniki_sapos_invoice.email.open('M.ciniki_sapos_invoice.showInvoice();',M.ciniki_sapos_invoice.invoice.data);
+                            });
                     } else {
                         M.ciniki_sapos_invoice.transaction.close();
                     }
