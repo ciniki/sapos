@@ -108,6 +108,10 @@ function ciniki_sapos_reporting_blocks(&$ciniki, $tnid, $args) {
                 'no'=>'No',
                 'yes'=>'Yes',
                 )),
+            'transaction-ref-number'=>array('label'=>'Include e-transfer Ref #', 'type'=>'toggle', 'default'=>'no', 'toggles'=>array(
+                'no'=>'No',
+                'yes'=>'Yes',
+                )),
             ),
         );
 

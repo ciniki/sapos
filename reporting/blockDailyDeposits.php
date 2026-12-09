@@ -114,7 +114,8 @@ function ciniki_sapos_reporting_blockDailyDeposits(&$ciniki, $tnid, $args) {
             . "IFNULL(t.id, 0) AS transaction_id, "
             . "IFNULL(t.transaction_type, '') AS transaction_type, "
             . "IFNULL(t.customer_amount, 0) AS customer_amount, "
-            . "IFNULL(t.source, '') AS source "
+            . "IFNULL(t.source, '') AS source, "
+            . "IFNULL(t.ref_number, '') AS ref_number "
             . "FROM ciniki_sapos_invoices AS i "
             . "LEFT JOIN ciniki_customers AS c ON ("
                 . "i.customer_id = c.id "
@@ -150,7 +151,7 @@ function ciniki_sapos_reporting_blockDailyDeposits(&$ciniki, $tnid, $args) {
                 'fields'=>array('id', 'category', 'code', 'description', 'amount', 'quantity',),
                 ),
             array('container'=>'transactions', 'fname'=>'transaction_id', 
-                'fields'=>array('id'=>'transaction_id', 'type'=>'transaction_type', 'source', 'customer_amount'),
+                'fields'=>array('id'=>'transaction_id', 'type'=>'transaction_type', 'source', 'ref_number', 'customer_amount'),
                 'maps'=>array('source'=>$maps['transaction']['source']),
                 ),
             ));
@@ -230,13 +231,17 @@ function ciniki_sapos_reporting_blockDailyDeposits(&$ciniki, $tnid, $args) {
                 //
                 if( isset($item['transactions']) ) {
                     foreach($item['transactions'] as $transaction) {
+                        $status_text = $transaction['source'];
+                        if( isset($args['transaction-ref-number']) && $args['transaction-ref-number'] == 'yes' && $transaction['ref_number'] != '' ) {
+                            $status_text .= "\n<span class='subdue'>" . $transaction['ref_number'] . '</span>';
+                        }
                         $report_lines[] = array(
                             'invoice_number' => '',
                             'invoice_date' => '',
                             'code_desc' => '',
                             'quantity' => '',
                             'amount' => $transaction['customer_amount'],
-                            'payment_status_text' => $transaction['source'],
+                            'payment_status_text' => $status_text,
                             );
                     }
                 }
