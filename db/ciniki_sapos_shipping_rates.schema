@@ -3,12 +3,6 @@
 # -----------
 # This table stores the shipping profile rates.
 #
-# The default rate is set to per item amount, so if
-# there are 3 items of shipping profile 1, then it would be 3 * shipping_amount.
-#
-# If the flag 0x10 is set then the shipping amount is only charged once,
-# so if 3 items of profile 1, then it would be 1 * shipping_amount.
-# 
 # There can be restrictions on the min and max quantity so
 # the rates can be increased the more that are purchaes.
 #
@@ -34,10 +28,10 @@
 #                               0x02 - max quantity used
 #                               0x04 - min amount used **future**
 #                               0x08 - max amount used **future**
-#                               0x10 - Multi-item rate (shipping amount only charged once per profile)
+#                               0x10 - **deprecated, moved to profile** Multi-item rate (shipping amount only charged once per profile)
 #                               0x20 - 
 #                               0x40 - 
-#                               0x80 - Instore Pickup Only (Forces entire order to be instore pickup)
+#                               0x80 - **never implemented** Instore Pickup Only (Forces entire order to be instore pickup)
 #
 # min_quantity:             The minimum quantity ordered to get this shipping rate, only valid if flag 0x01 set.
 # max_quantity:             The maximum quantity ordered to get this rate, only valid if flag 0x02 set.
@@ -45,8 +39,8 @@
 # min_amount:               The minimum quantity ordered to get this shipping rate, only valid if flag 0x04 set.
 # max_amount:               The maximum quantity ordered to get this rate, only valid if flag 0x08 set.
 #
-# shipping_amount_us:       The amount of shipping for United States.
 # shipping_amount_ca:       The amount of shipping for Canada.
+# shipping_amount_us:       The amount of shipping for United States.
 # shipping_amount_intl:     The amount of shipping for international.
 #
 # date_added:               The UTC date and time the record was added.
@@ -63,8 +57,8 @@ create table ciniki_sapos_shipping_rates (
     max_quantity int not null,
     min_amount decimal(19,6) not null, 
     max_amount decimal(19,6) not null,
-    shipping_amount_us decimal(19,6) not null,
     shipping_amount_ca decimal(19,6) not null,
+    shipping_amount_us decimal(19,6) not null,
     shipping_amount_intl decimal(19,6) not null,
 
     date_added datetime not null,

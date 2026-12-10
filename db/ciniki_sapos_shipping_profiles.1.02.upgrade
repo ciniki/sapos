@@ -1,0 +1,2 @@
+ALTER TABLE ciniki_sapos_shipping_profiles ADD COLUMN flags tinyint unsigned not null AFTER name;
+ALTER TABLE ciniki_sapos_shipping_profiles COMMENT='v1.02';

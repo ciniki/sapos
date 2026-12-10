@@ -73,7 +73,7 @@ function ciniki_sapos_wng_cartItemAdd($ciniki, $tnid, $request, $args) {
         if( isset($item['object_id']) ) { $args['object_id'] = $item['object_id']; }
         if( isset($item['price_id']) ) { $args['price_id'] = $item['price_id']; }
         if( isset($item['form_id']) ) { $args['form_id'] = $item['form_id']; }
-        
+
         $args['invoice_id'] = $request['session']['cart']['sapos_id'];
 
         //
@@ -145,6 +145,7 @@ function ciniki_sapos_wng_cartItemAdd($ciniki, $tnid, $request, $args) {
             $args['flags'] |= 0x0800;
         }
         $args['taxtype_id'] = $item['taxtype_id'];
+        $args['shipping_profile_id'] = isset($item['shipping_profile_id']) ? $item['shipping_profile_id'] : 0;
         if( !isset($args['notes']) ) {
             $args['notes'] = (isset($item['notes']) ? $item['notes'] : '');
         }

@@ -21,6 +21,7 @@ function ciniki_sapos_shippingProfileAdd(&$ciniki) {
     $rc = ciniki_core_prepareArgs($ciniki, 'no', array(
         'tnid'=>array('required'=>'yes', 'blank'=>'no', 'name'=>'Tenant'),
         'name'=>array('required'=>'yes', 'blank'=>'no', 'name'=>'Name'),
+        'flags'=>array('required'=>'no', 'blank'=>'yes', 'name'=>'Options'),
         ));
     if( $rc['stat'] != 'ok' ) {
         return $rc;

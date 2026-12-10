@@ -1775,7 +1775,7 @@ function ciniki_sapos_settings() {
             'addTxt':'Add Profile',
             'addFn':'M.ciniki_sapos_settings.profile.open(\'M.ciniki_sapos_settings.profiles.open();\',0,null);'
             },
-        'rates':{'label':'Rates', 'type':'simplegrid', 'num_cols':6, 
+        'rates':{'label':'Rates', 'type':'simplegrid', 'num_cols':5, 
             'visible':function() { 
                 return (M.ciniki_sapos_settings.profiles.profile_id > 0 ? 'yes' : 'no');
                 },
@@ -1847,6 +1847,7 @@ function ciniki_sapos_settings() {
     this.profile.sections = {
         'general':{'label':'', 'fields':{
             'name':{'label':'Name', 'required':'yes', 'type':'text'},
+            'flags1':{'label':'Per item rate', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x01},
             }},
         '_buttons':{'label':'', 'buttons':{
             'save':{'label':'Save', 'fn':'M.ciniki_sapos_settings.profile.save();'},
@@ -1946,8 +1947,8 @@ function ciniki_sapos_settings() {
             'min_quantity':{'label':'', 'type':'text'},
             'flags2':{'label':'Maximum Quantity', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x02, 'on_fields':['max_quantity']},
             'max_quantity':{'label':'', 'type':'text'},
-            'flags5':{'label':'Multi-item Rate', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x10},
-            'flags8':{'label':'Instore Pickup Only', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x80, 'off_sections':['rates']},
+//            'flags5':{'label':'Multi-item Rate', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x10},
+//            'flags8':{'label':'Instore Pickup Only', 'type':'flagtoggle', 'default':'off', 'field':'flags', 'bit':0x80, 'off_sections':['rates']},
             }},
         'rates':{'label':'Shipping Amounts', 'fields':{
             'shipping_amount_ca':{'label':'Shipping to Canada', 'type':'text'},

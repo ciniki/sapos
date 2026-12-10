@@ -124,7 +124,8 @@ function ciniki_sapos_invoiceUpdateShippingTaxesTotal(&$ciniki, $tnid, $invoice_
         . "discount_amount, "
         . "total_amount, "
         . "unit_donation_amount, "
-        . "taxtype_id "
+        . "taxtype_id, "
+        . "shipping_profile_id "
         . "FROM ciniki_sapos_invoice_items "
         . "WHERE ciniki_sapos_invoice_items.invoice_id = '" . ciniki_core_dbQuote($ciniki, $invoice_id) . "' "
         . "AND ciniki_sapos_invoice_items.tnid = '" . ciniki_core_dbQuote($ciniki, $tnid) . "' "
@@ -300,6 +301,25 @@ function ciniki_sapos_invoiceUpdateShippingTaxesTotal(&$ciniki, $tnid, $invoice_
             $invoice_preorder_shipping_amount = $new_preorder_ship;
         }
     }
+    elseif( ($shipping_required == 'yes' || $preorder_shipping_required == 'yes') 
+        && ciniki_core_checkModuleFlags($ciniki, 'ciniki.sapos', 0x40) 
+        && $invoice['customer_id'] > 0 
+        ) {
+        ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'private', 'invoiceShippingProfilesCalc');
+        $rc = ciniki_sapos_invoiceShippingProfilesCalc($ciniki, $tnid, [
+            'country' => $invoice['shipping_country'],
+            'items' => $items,
+            ]);
+        if( $rc['stat'] != 'ok' ) {
+            return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.541', 'msg'=>'Unable to update shipping fees', 'err'=>$rc['err']));
+        }
+        if( isset($rc['shipping_amount']) ) {
+            $invoice_shipping_amount = $rc['shipping_amount'];
+        }
+        if( isset($rc['preorder_shipping_amount']) ) {
+            $invoice_preorder_shipping_amount = $rc['preorder_shipping_amount'];
+        }
+    }
 
     //
     // Check if only instore pickup offered and shipping is required
@@ -315,6 +335,13 @@ function ciniki_sapos_invoiceUpdateShippingTaxesTotal(&$ciniki, $tnid, $invoice_
         ) {
         $new_shipping_amount = 0;
         $shipping_status = 20;
+    }
+
+    //
+    // Remove shipping requirement on cart when no items require shipping
+    //
+    if( $shipping_required == 'no' && $shipping_status > 0 ) {
+        $shipping_status = 0;
     }
 
     //

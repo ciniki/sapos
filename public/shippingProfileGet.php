@@ -58,9 +58,10 @@ function ciniki_sapos_shippingProfileGet($ciniki) {
     // Return default for new Shipping Profile
     //
     if( $args['profile_id'] == 0 ) {
-        $profile = array('id'=>0,
-            'name'=>'',
-        );
+        $profile = ['id'=>0,
+            'name' => '',
+            'flags' => 0,
+        ];
     }
 
     //
@@ -68,16 +69,15 @@ function ciniki_sapos_shippingProfileGet($ciniki) {
     //
     else {
         $strsql = "SELECT ciniki_sapos_shipping_profiles.id, "
-            . "ciniki_sapos_shipping_profiles.name "
+            . "ciniki_sapos_shipping_profiles.name, "
+            . "ciniki_sapos_shipping_profiles.flags "
             . "FROM ciniki_sapos_shipping_profiles "
             . "WHERE ciniki_sapos_shipping_profiles.tnid = '" . ciniki_core_dbQuote($ciniki, $args['tnid']) . "' "
             . "AND ciniki_sapos_shipping_profiles.id = '" . ciniki_core_dbQuote($ciniki, $args['profile_id']) . "' "
             . "";
         ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'dbHashQueryArrayTree');
         $rc = ciniki_core_dbHashQueryArrayTree($ciniki, $strsql, 'ciniki.sapos', array(
-            array('container'=>'profiles', 'fname'=>'id', 
-                'fields'=>array('name'),
-                ),
+            array('container'=>'profiles', 'fname'=>'id', 'fields'=>array('id', 'name', 'flags')),
             ));
         if( $rc['stat'] != 'ok' ) {
             return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.296', 'msg'=>'Shipping Profile not found', 'err'=>$rc['err']));

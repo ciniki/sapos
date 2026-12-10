@@ -2,7 +2,7 @@
 //
 // Description
 // -----------
-// Check and invoice item form has been filled out and validated
+// Check to make sure if the cart has donations or shipping the address(es) have been filled out
 // 
 // Arguments
 // ---------
@@ -22,13 +22,25 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
     ciniki_core_loadMethod($ciniki, 'ciniki', 'customers', 'hooks', 'customerDetails2');
     $rc = ciniki_customers_hooks_customerDetails2($ciniki, $tnid, [
         'customer_id' => $cart['customer_id'],
-        'addresses' => 'mailing',
+        'addresses' => 'yes',
         ]);
     if( $rc['stat'] != 'ok' ) {
         return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.499', 'msg'=>'Unable to find customer', 'err'=>$rc['err']));
     }
     $customer = $rc['customer'];
-    $customer_address = isset($rc['customer']['addresses'][0]) ? $rc['customer']['addresses'][0] : array();
+    $mailing_address = [];
+    $shipping_address = [];
+    if( isset($customer['addresses']) ) {
+        foreach($customer['addresses'] as $address) {
+            if( ($address['flags']&0x04) == 0x04 ) {
+                $mailing_address = $address;
+            }
+            if( ($address['flags']&0x01) == 0x01 ) {
+                $shipping_address = $address;
+            }
+        }
+    }
+//    $customer_address = isset($rc['customer']['addresses'][0]) ? $rc['customer']['addresses'][0] : array();
 
     $fields = [
         'actions' => [
@@ -37,7 +49,9 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'ftype' => 'hidden',
             'value' => 'submit',
             ],
-        'billing_address1' => [
+        ];
+    if( !isset($args['billing']) || $args['billing'] == 'yes' ) {
+        $fields['billing_address1'] = [
             'id' => 'billing_address1',
             'customer_field' => 'address1',
             'label' => 'Address 1',
@@ -45,8 +59,8 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'required' => 'yes',
             'size' => 'large',
             'value' => $cart['billing_address1'],
-            ],
-        'billing_address2' => [
+            ];
+        $fields['billing_address2'] = [
             'id' => 'billing_address2',
             'customer_field' => 'address2',
             'label' => 'Address 2',
@@ -54,8 +68,8 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'required' => 'no',
             'size' => 'large',
             'value' => $cart['billing_address2'],
-            ],
-        'billing_city' => [
+            ];
+        $fields['billing_city'] = [
             'id' => 'billing_city',
             'customer_field' => 'city',
             'label' => 'City',
@@ -63,8 +77,8 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'required' => 'yes',
             'size' => 'medium',
             'value' => $cart['billing_city'],
-            ],
-        'billing_province' => [
+            ];
+        $fields['billing_province'] = [
             'id' => 'billing_province',
             'customer_field' => 'province',
             'label' => 'Province/State',
@@ -72,8 +86,8 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'required' => 'yes',
             'size' => 'medium',
             'value' => $cart['billing_province'],
-            ],
-        'billing_postal' => [
+            ];
+        $fields['billing_postal'] = [
             'id' => 'billing_postal',
             'customer_field' => 'postal',
             'label' => 'Postal Code/Zip Code',
@@ -81,17 +95,81 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             'required' => 'yes',
             'size' => 'medium',
             'value' => $cart['billing_postal'],
-            ],
-        'billing_country' => [
+            ];
+        $fields['billing_country'] = [
             'id' => 'billing_country',
             'customer_field' => 'country',
             'label' => 'Country',
             'ftype' => 'text',
-            'required' => 'no',
+            'required' => 'yes',
             'size' => 'medium',
             'value' => $cart['billing_country'],
-            ],
-        ];
+            ];
+    }
+
+    if( isset($args['shipping']) && $args['shipping'] == 'yes' ) {
+        if( !isset($args['billing']) || $args['billing'] == 'yes' ) {
+            $fields['break'] = [
+                'id' => 'break',
+                'ftype' => 'break',
+                'label' => 'Shipping Address',
+                ];
+        }
+        $fields['shipping_address1'] = [
+            'id' => 'shipping_address1',
+            'customer_field' => 'address1',
+            'label' => 'Address 1',
+            'ftype' => 'text',
+            'required' => 'yes',
+            'size' => 'large',
+            'value' => $cart['shipping_address1'],
+            ];
+        $fields['shipping_address2'] = [
+            'id' => 'shipping_address2',
+            'customer_field' => 'address2',
+            'label' => 'Address 2',
+            'ftype' => 'text',
+            'required' => 'no',
+            'size' => 'large',
+            'value' => $cart['shipping_address2'],
+            ];
+        $fields['shipping_city'] = [
+            'id' => 'shipping_city',
+            'customer_field' => 'city',
+            'label' => 'City',
+            'ftype' => 'text',
+            'required' => 'yes',
+            'size' => 'medium',
+            'value' => $cart['shipping_city'],
+            ];
+        $fields['shipping_province'] = [
+            'id' => 'shipping_province',
+            'customer_field' => 'province',
+            'label' => 'Province/State',
+            'ftype' => 'text',
+            'required' => 'yes',
+            'size' => 'medium',
+            'value' => $cart['shipping_province'],
+            ];
+        $fields['shipping_postal'] = [
+            'id' => 'shipping_postal',
+            'customer_field' => 'postal',
+            'label' => 'Postal Code/Zip Code',
+            'ftype' => 'text',
+            'required' => 'yes',
+            'size' => 'medium',
+            'value' => $cart['shipping_postal'],
+            ];
+        $fields['shipping_country'] = [
+            'id' => 'shipping_country',
+            'customer_field' => 'country',
+            'label' => 'Country',
+            'ftype' => 'text',
+            'required' => 'yes',
+            'size' => 'medium',
+            'value' => $cart['shipping_country'],
+            ];
+    }
    
     //
     // Check for any updates from form submission or customer addresses
@@ -118,19 +196,29 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
         }
     } else {
         //
-        // Check if customer billing address can be copied to cart
+        // Check if customer mailing/billing/shipping address can be copied to cart
         //
         foreach($fields as $fid => $f) {
-            if( $f['ftype'] == 'hidden' ) {
+            if( $f['ftype'] == 'hidden' || $f['ftype'] == 'break' ) {
                 continue;
             }
             if( (!isset($cart[$fid]) || $cart[$fid] == '')
-                && isset($customer_address[$f['customer_field']]) && $customer_address[$f['customer_field']] != '' 
+                && strncmp("mailing_", $fid, 8) == 0
+                && isset($mailing_address[$f['customer_field']]) && $mailing_address[$f['customer_field']] != '' 
                 ) {
-                $update_args[$fid] = $customer_address[$f['customer_field']];
-                $cart[$fid] = $customer_address[$f['customer_field']];
-                $request['session']['cart'][$fid] = $customer_address[$f['customer_field']];
-                $fields[$fid]['value'] = $customer_address[$f['customer_field']];
+                $update_args[$fid] = $mailing_address[$f['customer_field']];
+                $cart[$fid] = $mailing_address[$f['customer_field']];
+                $request['session']['cart'][$fid] = $mailing_address[$f['customer_field']];
+                $fields[$fid]['value'] = $mailing_address[$f['customer_field']];
+            }
+            if( (!isset($cart[$fid]) || $cart[$fid] == '')
+                && strncmp("shipping_", $fid, 9) == 0
+                && isset($shipping_address[$f['customer_field']]) && $shipping_address[$f['customer_field']] != '' 
+                ) {
+                $update_args[$fid] = $shipping_address[$f['customer_field']];
+                $cart[$fid] = $shipping_address[$f['customer_field']];
+                $request['session']['cart'][$fid] = $shipping_address[$f['customer_field']];
+                $fields[$fid]['value'] = $shipping_address[$f['customer_field']];
             }
         }
     }
@@ -156,50 +244,135 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
         }
         $updated = 'yes';
         //
-        // Check if customer is missing billing and added billing address
+        // Check if customer is missing billing and/or shipping addresses and added them
         //
         if( !isset($customer['addresses']) ) {
-            ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
-            $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
-                'customer_id' => $cart['customer_id'],
-                'flags' => 0x04,
-                'address1' => $cart['billing_address1'],
-                'address2' => $cart['billing_address2'],
-                'city' => $cart['billing_city'],
-                'province' => $cart['billing_province'],
-                'postal' => $cart['billing_postal'],
-                'country' => $cart['billing_country'],
-                ], 0x04);
-            if( $rc['stat'] != 'ok' ) {
-                return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.501', 'msg'=>'Unable to save the customer address', 'err'=>$rc['err']));
+            //
+            // Check if mailing and shipping are the same
+            //
+            if( $cart['billing_address1'] == $cart['shipping_address1']
+                && $cart['billing_address2'] == $cart['shipping_address2']
+                && $cart['billing_city'] == $cart['shipping_city']
+                && $cart['billing_province'] == $cart['shipping_province']
+                && $cart['billing_postal'] == $cart['shipping_postal']
+                && $cart['billing_country'] == $cart['shipping_country']
+                ) {
+                ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
+                $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
+                    'customer_id' => $cart['customer_id'],
+                    'flags' => 0x05, // Add as shipping/mailing
+                    'address1' => $cart['billing_address1'],
+                    'address2' => $cart['billing_address2'],
+                    'city' => $cart['billing_city'],
+                    'province' => $cart['billing_province'],
+                    'postal' => $cart['billing_postal'],
+                    'country' => $cart['billing_country'],
+                    ], 0x04);
+                if( $rc['stat'] != 'ok' ) {
+                    return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.501', 'msg'=>'Unable to save the customer address', 'err'=>$rc['err']));
+                }
+            } else {
+                if( !isset($args['billing']) || $args['billing'] == 'yes' ) {
+                    ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
+                    $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
+                        'customer_id' => $cart['customer_id'],
+                        'flags' => 0x04, // Add as mailing
+                        'address1' => $cart['billing_address1'],
+                        'address2' => $cart['billing_address2'],
+                        'city' => $cart['billing_city'],
+                        'province' => $cart['billing_province'],
+                        'postal' => $cart['billing_postal'],
+                        'country' => $cart['billing_country'],
+                        ], 0x04);
+                    if( $rc['stat'] != 'ok' ) {
+                        return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.542', 'msg'=>'Unable to save the customer address', 'err'=>$rc['err']));
+                    }
+                }
+                if( isset($args['shipping']) || $args['shipping'] == 'yes' ) {
+                    ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
+                    $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
+                        'customer_id' => $cart['customer_id'],
+                        'flags' => 0x01, // Add as shipping
+                        'address1' => $cart['shipping_address1'],
+                        'address2' => $cart['shipping_address2'],
+                        'city' => $cart['shipping_city'],
+                        'province' => $cart['shipping_province'],
+                        'postal' => $cart['shipping_postal'],
+                        'country' => $cart['shipping_country'],
+                        ], 0x04);
+                    if( $rc['stat'] != 'ok' ) {
+                        return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.543', 'msg'=>'Unable to save the customer address', 'err'=>$rc['err']));
+                    }
+                }
             }
         }
     }
 
-    if( count($errors) > 0 
-        || $cart['billing_address1'] == ''
-        || $cart['billing_city'] == ''
-        || $cart['billing_province'] == ''
-        || $cart['billing_postal'] == '' 
+    $display = '';
+    if( count($errors) > 0 ) {
+        $display = 'form';
+    }
+    elseif( (!isset($args['billing']) || $args['billing'] == 'yes')
+        && ($cart['billing_address1'] == ''
+            || $cart['billing_city'] == ''
+            || $cart['billing_province'] == ''
+            || $cart['billing_postal'] == '' 
+            || $cart['billing_country'] == '' 
+            )
         ) {
+        $display = 'form';
+    }
+    elseif( (!isset($args['shipping']) || $args['shipping'] == 'yes')
+        && ($cart['shipping_address1'] == ''
+            || $cart['shipping_city'] == ''
+            || $cart['shipping_province'] == ''
+            || $cart['shipping_postal'] == '' 
+            || $cart['shipping_country'] == '' 
+            )
+        ) {
+        $display = 'form';
+    }
 
+    if( $display == 'form' ) {
         $blocks[] = [
             'type' => 'form',
             'guidelines' => isset($args['msg']) ? $args['msg'] : '',
-            'title' => 'Billing Address',
+            'title' => ((!isset($args['billing']) || $args['billing'] == 'yes') ? 'Billing Address' : 'Shipping Address'),
             'checkout' => 'yes',
             'class' => 'limit-width limit-width-60',
             'problem-list' => $form_errors,
             'cancel-label' => 'Cancel',
-            'submit-label' => 'Checkout',
+            'submit-label' => 'Continue',
             'fields' => $fields,
             ];
         return array('stat'=>'ok', 'blocks'=>$blocks);
     }
-    
 
     if( isset($updated) && $updated == 'yes' ) {
-        return array('stat'=>'ok', 'cart'=>$cart);
+        //
+        // Reload cart if needed
+        //
+        if( isset($args['shipping']) && $args['shipping'] == 'yes' ) {
+            //
+            // Update the taxes/shipping incase something relavent changed
+            //
+            ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'private', 'invoiceUpdateShippingTaxesTotal');
+            $rc = ciniki_sapos_invoiceUpdateShippingTaxesTotal($ciniki, $tnid, $cart['id']);
+            if( $rc['stat'] != 'ok' ) {
+                return $rc;
+            }
+
+            //
+            // Update the status
+            //
+            ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'private', 'invoiceUpdateStatusBalance');
+            $rc = ciniki_sapos_invoiceUpdateStatusBalance($ciniki, $tnid, $cart['id']);
+            if( $rc['stat'] != 'ok' ) {
+                return $rc;
+            }
+        }
+
+        return array('stat'=>'ok', 'updated'=>'yes', 'cart'=>$cart);
     }
 
     return array('stat'=>'ok');

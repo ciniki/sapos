@@ -10,6 +10,12 @@
 # tnid:                     The Tenant ID the record belongs to.
 #
 # name:                     The name of the profile
+# flags:                    The options for the profile
+#
+#                               0x01 - Per item shipping cost (default is to group all items with same profile id)
+#                               0x02 -
+#                               0x04 -
+#                               0x08 -
 #
 #
 # date_added:               The UTC date and time the record was added.
@@ -21,6 +27,7 @@ create table ciniki_sapos_shipping_profiles (
     tnid int not null,
 
     name varchar(250) not null,
+    flags tinyint unsigned not null,
 
     date_added datetime not null,
     last_updated datetime not null,
@@ -28,4 +35,4 @@ create table ciniki_sapos_shipping_profiles (
     unique index (uuid),
     unique index (tnid, name),
     index sync (tnid, uuid, last_updated)
-) ENGINE='InnoDB', COMMENT='v1.01';
+) ENGINE='InnoDB', COMMENT='v1.02';

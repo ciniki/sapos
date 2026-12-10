@@ -353,6 +353,7 @@ function ciniki_sapos_objects($ciniki) {
         'table' => 'ciniki_sapos_shipping_profiles',
         'fields' => array(
             'name' => array('name'=>'Name'),
+            'flags' => array('name'=>'Options', 'default'=>'0'),
             ),
         'history_table' => 'ciniki_sapos_history',
         );

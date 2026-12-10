@@ -40,13 +40,13 @@ function ciniki_sapos_shippingRateFormat(&$ciniki, $tnid, $rate) {
         $rate['shipping_amount_intl_display'] = '$' . number_format($rate['shipping_amount_intl'], 2);
     }
 
-    if( ($rate['flags']&0x80) == 0x80 ) {
-        $rate['options_display'] = 'Pickup Only';
-    } elseif( ($rate['flags']&0x10) == 0x10 ) {
-        $rate['options_display'] = '';
-    } else {
-        $rate['options_display'] = 'Each';
-    }
+//    if( ($rate['flags']&0x80) == 0x80 ) {
+//        $rate['options_display'] = 'Pickup Only';
+//    } elseif( ($rate['flags']&0x10) == 0x10 ) {
+//        $rate['options_display'] = '';
+//    } else {
+//        $rate['options_display'] = 'Each';
+//    }
 
     return array('stat'=>'ok', 'rate'=>$rate);
 }

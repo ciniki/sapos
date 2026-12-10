@@ -18,6 +18,7 @@ function ciniki_sapos_shippingProfileUpdate(&$ciniki) {
         'tnid'=>array('required'=>'yes', 'blank'=>'no', 'name'=>'Tenant'),
         'profile_id'=>array('required'=>'yes', 'blank'=>'no', 'name'=>'Shipping Profile'),
         'name'=>array('required'=>'no', 'blank'=>'no', 'name'=>'Name'),
+        'flags'=>array('required'=>'no', 'blank'=>'yes', 'name'=>'Options'),
         ));
     if( $rc['stat'] != 'ok' ) {
         return $rc;
