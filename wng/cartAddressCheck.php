@@ -250,12 +250,15 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
             //
             // Check if mailing and shipping are the same
             //
-            if( $cart['billing_address1'] == $cart['shipping_address1']
-                && $cart['billing_address2'] == $cart['shipping_address2']
-                && $cart['billing_city'] == $cart['shipping_city']
-                && $cart['billing_province'] == $cart['shipping_province']
-                && $cart['billing_postal'] == $cart['shipping_postal']
-                && $cart['billing_country'] == $cart['shipping_country']
+            if( !isset($args['shipping']) || $args['shipping'] == 'no' 
+                || (
+                    $cart['billing_address1'] == $cart['shipping_address1']
+                    && $cart['billing_address2'] == $cart['shipping_address2']
+                    && $cart['billing_city'] == $cart['shipping_city']
+                    && $cart['billing_province'] == $cart['shipping_province']
+                    && $cart['billing_postal'] == $cart['shipping_postal']
+                    && $cart['billing_country'] == $cart['shipping_country']
+                    )
                 ) {
                 ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
                 $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
@@ -288,7 +291,7 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
                         return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sapos.542', 'msg'=>'Unable to save the customer address', 'err'=>$rc['err']));
                     }
                 }
-                if( isset($args['shipping']) || $args['shipping'] == 'yes' ) {
+                if( isset($args['shipping']) && $args['shipping'] == 'yes' ) {
                     ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'objectAdd');
                     $rc = ciniki_core_objectAdd($ciniki, $tnid, 'ciniki.customers.address', [
                         'customer_id' => $cart['customer_id'],
@@ -308,6 +311,9 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
         }
     }
 
+    //
+    // Check if form should be displayed
+    //
     $display = '';
     if( count($errors) > 0 ) {
         $display = 'form';
@@ -322,7 +328,7 @@ function ciniki_sapos_wng_cartAddressCheck(&$ciniki, $tnid, &$request, $args) {
         ) {
         $display = 'form';
     }
-    elseif( (!isset($args['shipping']) || $args['shipping'] == 'yes')
+    elseif( isset($args['shipping']) && $args['shipping'] == 'yes'
         && ($cart['shipping_address1'] == ''
             || $cart['shipping_city'] == ''
             || $cart['shipping_province'] == ''
