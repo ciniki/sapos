@@ -187,6 +187,8 @@ function ciniki_sapos_wng_cartItemAdd($ciniki, $tnid, $request, $args) {
                 $args['line_number'] = 1;
             }
             if( isset($rc['num']['num_items']) && $rc['num']['num_items'] >= 100 ) {
+                ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'logFileMsg');
+                ciniki_core_logFileMsg($ciniki, $tnid, 'attacks.log', "Trying to add more than 100 items to cart");
                 return array('stat'=>'soldout', 'err'=>array('code'=>'ciniki.sapos.329', 'msg'=>"You have reached your cart limit, no more items can be added."));
             }
         }
