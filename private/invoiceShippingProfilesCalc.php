@@ -49,55 +49,37 @@ function ciniki_sapos_invoiceShippingProfilesCalc(&$ciniki, $tnid, $args) {
         if( !isset($profile['items']) || !isset($profile['quantity']) || $profile['quantity'] <= 0 || !isset($profile['rates']) ) {
             continue;
         }
-        //
-        // Check if 1 rate per item
-        if( ($profile['flags']&0x01) == 0x01 ) {
-            foreach($profile['items'] as $item) {
-                $selected_rate = null;
-                foreach($profile['rates'] as $rate) {
-                    if( (($rate['flags']&0x01) == 0 || $item['quantity'] >= $rate['min_quantity'])
-                        && (($rate['flags']&0x02) == 0 || $item['quantity'] <= $rate['max_quantity'])
-                        ) {
-                        $selected_rate = $rate; 
-                    }
-                }
-                if( isset($selected_rate) ) {
-                    if( isset($args['country']) 
-                        && (strtoupper($args['country']) == 'CA' || strtoupper($args['country']) == 'CAN' || strtoupper($args['country']) == 'CANADA')
-                        ) {
-                        $shipping_amount += $item['quantity'] * $selected_rate['shipping_amount_ca'];
-                    }
-                    elseif( isset($args['country']) 
-                        && (strtoupper($args['country']) == 'US' || strtoupper($args['country']) == 'USA' || strtoupper($args['country']) == 'United States')
-                        ) {
-                        $shipping_amount += $item['quantity'] * $selected_rate['shipping_amount_us'];
-                    }
-                    else {
-                        $shipping_amount += $item['quantity'] * $selected_rate['shipping_amount_intl'];
-                    }
-                }
+        $selected_rate = null;
+        foreach($profile['rates'] as $rate) {
+            if( (($rate['flags']&0x01) == 0 || $profile['quantity'] >= $rate['min_quantity'])
+                && (($rate['flags']&0x02) == 0 || $profile['quantity'] <= $rate['max_quantity'])
+                ) {
+                $selected_rate = $rate; 
             }
-        } else {
-            $selected_rate = null;
-            foreach($profile['rates'] as $rate) {
-                if( (($rate['flags']&0x01) == 0 || $profile['quantity'] >= $rate['min_quantity'])
-                    && (($rate['flags']&0x02) == 0 || $profile['quantity'] <= $rate['max_quantity'])
-                    ) {
-                    $selected_rate = $rate; 
-                }
-            }
-            if( isset($selected_rate) ) {
-                if( isset($args['country']) 
-                    && (strtoupper($args['country']) == 'CA' || strtoupper($args['country']) == 'CAN' || strtoupper($args['country']) == 'CANADA')
-                    ) {
+        }
+        if( isset($selected_rate) ) {
+            if( isset($args['country']) 
+                && (strtoupper($args['country']) == 'CA' || strtoupper($args['country']) == 'CAN' || strtoupper($args['country']) == 'CANADA')
+                ) {
+                if( ($selected_rate['flags']&0x10) == 0x10 ) {
+                    $shipping_amount += ($profile['quantity'] * $selected_rate['shipping_amount_ca']);
+                } else {
                     $shipping_amount += $selected_rate['shipping_amount_ca'];
                 }
-                elseif( isset($args['country']) 
-                    && (strtoupper($args['country']) == 'US' || strtoupper($args['country']) == 'USA' || strtoupper($args['country']) == 'United States')
-                    ) {
+            }
+            elseif( isset($args['country']) 
+                && (strtoupper($args['country']) == 'US' || strtoupper($args['country']) == 'USA' || strtoupper($args['country']) == 'United States')
+                ) {
+                if( ($selected_rate['flags']&0x10) == 0x10 ) {
+                    $shipping_amount += ($profile['quantity'] * $selected_rate['shipping_amount_us']);
+                } else {
                     $shipping_amount += $selected_rate['shipping_amount_us'];
                 }
-                else {
+            }
+            else {
+                if( ($selected_rate['flags']&0x10) == 0x10 ) {
+                    $shipping_amount += ($profile['quantity'] * $selected_rate['shipping_amount_intl']);
+                } else {
                     $shipping_amount += $selected_rate['shipping_amount_intl'];
                 }
             }

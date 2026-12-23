@@ -12,7 +12,7 @@
 # name:                     The name of the profile
 # flags:                    The options for the profile
 #
-#                               0x01 - Per item shipping cost (default is to group all items with same profile id)
+#                               0x01 - 
 #                               0x02 -
 #                               0x04 -
 #                               0x08 -

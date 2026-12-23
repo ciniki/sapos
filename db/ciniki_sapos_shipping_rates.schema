@@ -28,7 +28,7 @@
 #                               0x02 - max quantity used
 #                               0x04 - min amount used **future**
 #                               0x08 - max amount used **future**
-#                               0x10 - **deprecated, moved to profile** Multi-item rate (shipping amount only charged once per profile)
+#                               0x10 - Per item shipping cost, shipping rate * quantity of all products with this profile
 #                               0x20 - 
 #                               0x40 - 
 #                               0x80 - **never implemented** Instore Pickup Only (Forces entire order to be instore pickup)

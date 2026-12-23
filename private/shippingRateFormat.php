@@ -35,18 +35,18 @@ function ciniki_sapos_shippingRateFormat(&$ciniki, $tnid, $rate) {
         $rate['shipping_amount_us_display'] = '';
         $rate['shipping_amount_intl_display'] = '';
     } else {
-        $rate['shipping_amount_ca_display'] = '$' . number_format($rate['shipping_amount_ca'], 2);
-        $rate['shipping_amount_us_display'] = '$' . number_format($rate['shipping_amount_us'], 2);
-        $rate['shipping_amount_intl_display'] = '$' . number_format($rate['shipping_amount_intl'], 2);
+        $rate['shipping_amount_ca_display'] = '$' . number_format($rate['shipping_amount_ca'], 2); // . (($rate['flags']&0x10)==0x10 ? '/item' : '');
+        $rate['shipping_amount_us_display'] = '$' . number_format($rate['shipping_amount_us'], 2); // . (($rate['flags']&0x10)==0x10 ? '/item' : '');
+        $rate['shipping_amount_intl_display'] = '$' . number_format($rate['shipping_amount_intl'], 2); // . (($rate['flags']&0x10)==0x10 ? '/item' : '');
     }
 
-//    if( ($rate['flags']&0x80) == 0x80 ) {
-//        $rate['options_display'] = 'Pickup Only';
-//    } elseif( ($rate['flags']&0x10) == 0x10 ) {
-//        $rate['options_display'] = '';
-//    } else {
-//        $rate['options_display'] = 'Each';
-//    }
+    if( ($rate['flags']&0x80) == 0x80 ) {
+        $rate['options_display'] = 'Pickup Only';
+    } elseif( ($rate['flags']&0x10) == 0x10 ) {
+        $rate['options_display'] = 'per Item';
+    } else {
+        $rate['options_display'] = '';
+    }
 
     return array('stat'=>'ok', 'rate'=>$rate);
 }
