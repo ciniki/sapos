@@ -172,7 +172,7 @@ function ciniki_sapos_wng_cartItemAdd($ciniki, $tnid, $request, $args) {
         // Get the max line_number for this invoice
         //
         if( !isset($args['line_number']) || $args['line_number'] == '' || $args['line_number'] == 0 ) {
-            $strsql = "SELECT MAX(line_number) AS maxnum "
+            $strsql = "SELECT MAX(line_number) AS maxnum, COUNT(*) AS num_items "
                 . "FROM ciniki_sapos_invoice_items "
                 . "WHERE invoice_id = '" . ciniki_core_dbQuote($ciniki, $invoice_id) . "' "
                 . "AND tnid = '" . ciniki_core_dbQuote($ciniki, $tnid) . "' "
@@ -185,6 +185,9 @@ function ciniki_sapos_wng_cartItemAdd($ciniki, $tnid, $request, $args) {
                 $args['line_number'] = intval($rc['num']['maxnum']) + 1;
             } else {
                 $args['line_number'] = 1;
+            }
+            if( isset($rc['num']['num_items']) && $rc['num']['num_items'] >= 100 ) {
+                return array('stat'=>'soldout', 'err'=>array('code'=>'ciniki.sapos.329', 'msg'=>"You have reached your cart limit, no more items can be added."));
             }
         }
 
