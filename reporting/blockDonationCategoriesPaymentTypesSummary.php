@@ -86,6 +86,7 @@ function ciniki_sapos_reporting_blockDonationCategoriesPaymentTypesSummary(&$cin
         . "FROM ciniki_sapos_invoice_items "
         . "WHERE ciniki_sapos_invoice_items.tnid = '" . ciniki_core_dbQuote($ciniki, $tnid) . "' "
         . "AND (ciniki_sapos_invoice_items.flags&0x8000) = 0x8000 "
+        . "AND ciniki_sapos_invoice_items.subcategory <> '' "
         . "ORDER BY category "
         . "";
     ciniki_core_loadMethod($ciniki, 'ciniki', 'core', 'private', 'dbHashQueryIDTree');
