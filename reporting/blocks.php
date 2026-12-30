@@ -152,6 +152,22 @@ function ciniki_sapos_reporting_blocks(&$ciniki, $tnid, $args) {
             ),
         );
 
+    //
+    // Donation Categories summary
+    //
+    $blocks['ciniki.sapos.donationcategoriespaymenttypessummary'] = array(
+        'name'=>'Donation Categories Summary',
+        'module' => 'Accounting',
+        'dates' => 'yes',
+        'options'=>array(
+            'use-date'=>array('label'=>'Based On', 'type'=>'toggle', 'default'=>'invoice', 'toggles'=>array(
+                'invoice'=>'Invoice Date',
+                'transaction'=>'Transaction Date',
+                )),
+            ),
+        );
+    
+
     return array('stat'=>'ok', 'blocks'=>$blocks);
 }
 ?>

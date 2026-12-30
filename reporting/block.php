@@ -61,6 +61,10 @@ function ciniki_sapos_reporting_block(&$ciniki, $tnid, $args) {
         ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'reporting', 'blockCategoryPaymentTypesSummary');
         return ciniki_sapos_reporting_blockCategoryPaymentTypesSummary($ciniki, $tnid, $args['options']);
     }
+    elseif( $args['block_ref'] == 'ciniki.sapos.donationcategoriespaymenttypessummary' ) {
+        ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'reporting', 'blockDonationCategoriesPaymentTypesSummary');
+        return ciniki_sapos_reporting_blockDonationCategoriesPaymentTypesSummary($ciniki, $tnid, $args['options']);
+    }
 
     return array('stat'=>'ok');
 }
